@@ -23,6 +23,16 @@ Formerly "Children's Theatre Impact Index" (CTII). Renamed to **Children's Theat
 4. Push the branch, open a PR, let Kevin check the Netlify preview, merge to `main`.
 5. SQL changes: new file in `supabase/`, apply via the Supabase connector, record it in `supabase/README.md`. Tell Kevin when a migration must run before a deploy.
 
+Pushing to `main` **is** deploying: Netlify rebuilds live on every push. There is no separate deploy step.
+
+### When Kevin says "update", "commit" or "push it up"
+Do all of it without asking, on the working branch (never straight to `main`):
+1. `git status` and `git diff --stat` to see what actually changed.
+2. `npm run check`. Also confirm `dist/index.html` still starts with `<!DOCTYPE html>` and has not shrunk dramatically (about 660 KB; a truncated save is the main risk).
+3. Pull the latest of the branch (and `main` if it moved) first. If that conflicts, stop and show Kevin the conflict rather than guessing which side wins.
+4. `git add -A` (stages deletions and renames too), then commit with a message describing the actual change, not "update files".
+5. Push the branch. Report back: what changed, the commit hash, and the Netlify preview (or, after merge, that live is rebuilding).
+
 ## Test harness notes
 - `tests/harness.js` boots `dist/index.html` in jsdom with stubbed Leaflet, Chart and fetch. It patches `const sbc` to `let sbc` so tests can fake Supabase.
 - jsdom runs with `runScripts:'outside-only'`, so inline `onclick="..."` attributes do NOT fire. Call the functions directly (`w.__run('toggleUserMenu()')`) or dispatch events for listeners added in script.
@@ -45,6 +55,7 @@ Formerly "Children's Theatre Impact Index" (CTII). Renamed to **Children's Theat
 - Header and footer follow the Initiative website pack (sticky navy header, `--hdr` height variable drives sticky offsets).
 
 ## Security
+- Secrets belong in Supabase or Netlify environment settings, never in `build.py` or the generated page.
 - Only the Supabase publishable key lives in the client. Never add the `service_role` key, deploy keys or tokens to code, commits or chat.
 - No anonymous access. Every table is RLS-locked to approved users.
 - Do not run destructive SQL (drop, truncate, delete without a where) without Kevin's explicit yes.
