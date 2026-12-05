@@ -1,7 +1,9 @@
 # Supabase migrations
 
 Project: `ezvpiobtzftmrqxdnebh` (ap-south-1). Every file is idempotent where practical.
-Applied state at handover (4 Dec 2026) is in the table. Run order for a FRESH project is the table order.
+Applied state was checked against the live project on 5 Dec 2026 with the Supabase connector. Run order for a FRESH project is the table order.
+
+**There is no migration history in Supabase.** Every file below was run by hand in the SQL editor, so `list_migrations` returns nothing and this table is the only record of what has been applied.
 
 | # | File | Purpose | Applied to live project? |
 |---|---|---|---|
@@ -13,11 +15,16 @@ Applied state at handover (4 Dec 2026) is in the table. Run order for a FRESH pr
 | 6 | auth.sql, fix-admin.sql | Profiles, roles, locked-down RLS, storage policy, first admin | Yes |
 | 7 | addresses.sql | Venue street addresses, Cowra duplicate cleanup | Yes |
 | 8 | audit-log.sql | `audit_log` and the `log_changes()` trigger | Yes |
-| 9 | percentile-scoring.sql | Raw IRSD, percentile sub-scores (pe2..pv3), saved comparison models | CONFIRM, Kevin to run if not |
-| 10 | distance-barrier.sql | db2/pdb2/db3/pdb3, `indicator_runs`, admin write policies on sa2_scores | CONFIRM, Kevin to run if not |
-| 11 | venue-catchments.sql | `venue_catchments` table, RLS, audit trigger | CONFIRM, Kevin to run if not |
-| 12 | demo-tours.sql | Three demo copies of the Rainbow Fish tour | CONFIRM, demo only |
-| – | explore-data.sql | Data for the Explore section. HOLD until Explore is switched on (`EXPLORE_ON`) | No, deliberately |
+| 9 | percentile-scoring.sql | Raw IRSD, percentile sub-scores (pe2..pv3), saved comparison models | Yes (verified 5 Dec 2026) |
+| 10 | distance-barrier.sql | db2/pdb2/db3/pdb3, `indicator_runs`, admin write policies on sa2_scores | Yes (verified 5 Dec 2026). Distance Barrier last recomputed 24 Oct 2026 on 150 eligible venues |
+| 11 | venue-catchments.sql | `venue_catchments` table, RLS, audit trigger | Yes (verified 5 Dec 2026). No catchments locked in yet (0 rows) |
+| 12 | demo-tours.sql | Three demo copies of the Rainbow Fish tour | Yes (verified 5 Dec 2026), demo only |
+| 13 | explore-data.sql | Data for the Explore section: tables `aedc_sa2`, `aedc_sa3`, `pop_sa2`, `pop_sa3` and views `community_sa2`, `community_sa3` | Yes (found applied 5 Dec 2026). Explore itself stays off via `EXPLORE_ON=false`. Do not re-run unless asked: it drops and recreates the views |
 
-Going forward: add new files as `YYYYMMDDHHMM_name.sql`, apply with the Supabase connector or CLI, and record the date in this table.
+## Notes on the live project (5 Dec 2026)
+- `sa2_geometry` is empty and unused. The app reads boundaries from the private Storage bucket `geo` (`sa2_boundaries.geojson`, about 2.7 MB, a simplified file).
+- All 6 users in `profiles` are admins. The viewer role has not yet been tested with a real account.
+
+## Adding changes from now on
+Add each change as a new numbered file in this folder, named `YYYYMMDDHHMM_name.sql`. Apply it with the Supabase connector (or CLI), then add a row to the table above with the date applied. Tell Kevin when a file must run before a deploy.
 Never put the `service_role` key in the client or in this repo.

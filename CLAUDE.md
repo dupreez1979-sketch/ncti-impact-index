@@ -10,7 +10,7 @@ Formerly "Children's Theatre Impact Index" (CTII). Renamed to **Children's Theat
 ## How the code is organised
 - `build.py` generates the whole app into `dist/index.html`. The HTML, CSS and JS live inside one big Python raw string (`HTML = r"""..."""`). **Never hand-edit `dist/index.html`.** It is generated and git-ignored.
 - Placeholders replaced at build: `__FONT__` (Charlie Kingdom), `__INTER__`, `__LOGOSVG__`, `__POA__` (postcode to SA2 lookup), `__SBURL__`, `__SBKEY__`.
-- `assets/` holds fonts, the cream logo SVG and `poa2sa2.json`. Boundary GeoJSON (~95 MB) is NOT in the repo: it lives in the private Supabase Storage bucket `geo` as `sa2_boundaries.geojson`.
+- `assets/` holds fonts, the cream logo SVG and `poa2sa2.json`. Boundary GeoJSON (about 2.7 MB, simplified) is NOT in the repo: it lives in the private Supabase Storage bucket `geo` as `sa2_boundaries.geojson`.
 - `tests/` has jsdom suites. `npm test` runs all of them. `npm run check` builds then tests. Every change needs a test first or alongside.
 - `supabase/` holds SQL migrations. See `supabase/README.md` for order and applied state.
 - `docs/` holds the method specification, technical paper and the Explore build plan.
@@ -21,7 +21,7 @@ Formerly "Children's Theatre Impact Index" (CTII). Renamed to **Children's Theat
 2. Add or update tests in `tests/`. Run `npm run check`. All suites must pass.
 3. Update the in-app record: the `VERSIONS` array (Audit, Version history) and `docs/` change tracker, for any user-visible or method change.
 4. Push the branch, open a PR, let Kevin check the Netlify preview, merge to `main`.
-5. SQL changes: new file in `supabase/`, apply via the Supabase connector, record it in `supabase/README.md`. Tell Kevin when a migration must run before a deploy.
+5. SQL changes: new numbered file in `supabase/`, apply via the Supabase connector, record it in `supabase/README.md` (Supabase itself has no migration history; that table is the record). Tell Kevin when a migration must run before a deploy.
 
 Pushing to `main` **is** deploying: Netlify rebuilds live on every push. There is no separate deploy step.
 
@@ -44,7 +44,7 @@ Do all of it without asking, on the working branch (never straight to `main`):
 - **Catchments are built from SA2s only.** SA3 appears only through the global geography toggle. Never create per-venue SA3 scoring or mix SA2 and SA3 in one model.
 - **One aggregation rule per model.** Catchment aggregate is the child-weighted mean of member community scores.
 - **Distance Barrier is experimental** and off in default models, because the venue register (~161) is a pilot. Any register change should prompt a recompute (Audit, Maintenance).
-- **Explore is switched off** by `const EXPLORE_ON=false`. Do not enable or load `explore-data.sql` unless asked.
+- **Explore is switched off** by `const EXPLORE_ON=false`. Do not enable it unless asked. Its data (`explore-data.sql`) is already loaded in the live project; do not re-run it.
 - Roles are enforced by Postgres RLS (`is_approved()`, `is_admin()`), not only the UI. Viewers cannot write.
 
 ## Wording and style (visible text)

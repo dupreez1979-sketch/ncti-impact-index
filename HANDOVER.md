@@ -32,7 +32,7 @@ Browser: dist/index.html (single file, ~660 KB, no framework, no bundler)
 Supabase (PostgreSQL, ap-south-1, project ezvpiobtzftmrqxdnebh)
    PostgREST reads  : venue_full view, sa2_scores, census_sa2/3, models, tours...
    Auth             : email + password; roles in `profiles`
-   Storage          : private bucket `geo` / sa2_boundaries.geojson (~95 MB)
+   Storage          : private bucket `geo` / sa2_boundaries.geojson (~2.7 MB, simplified)
 ```
 
 - **Generated app.** `build.py` holds the whole app as one Python raw string and writes `dist/index.html`. About 4,000 lines of CSS, HTML and JS in that string.
@@ -90,7 +90,7 @@ Straight-line (haversine) km from each SA2's geometric centroid to the nearest e
 
 **Audit tools (admin).** Location audit, Change log (trigger-based `audit_log`), Version history, Maintenance. Users screen: add users with temporary password and role, revoke, reset email.
 
-**Explore (built, OFF).** Community map explorer over all SA2/SA3 with layers, filters, profiles. Switched off by `const EXPLORE_ON=false` and removed from nav at Kevin's request ("come back to it"). Plan: `docs/Explore Section - Build Plan.md`. Decisions already made for it: drop postcode filter; Focus lens separate from Model; visible to all roles; default colouring is the Index; other datasets later. Data: `supabase/explore-data.sql` (394 KB, hold until enabled).
+**Explore (built, OFF).** Community map explorer over all SA2/SA3 with layers, filters, profiles. Switched off by `const EXPLORE_ON=false` and removed from nav at Kevin's request ("come back to it"). Plan: `docs/Explore Section - Build Plan.md`. Decisions already made for it: drop postcode filter; Focus lens separate from Model; visible to all roles; default colouring is the Index; other datasets later. Data: `supabase/explore-data.sql` (394 KB). It has already been run on the live project (tables `aedc_sa2`, `aedc_sa3`, `pop_sa2`, `pop_sa3`, views `community_sa2`, `community_sa3`); Explore itself stays off via `EXPLORE_ON=false`.
 
 **Design.** Hero title "Children's Theatre Access Index"; About page states use and non-use ("It does not mean...").
 
@@ -98,13 +98,19 @@ Straight-line (haversine) km from each SA2's geometric centroid to the nearest e
 
 ## 5. Database
 
-Tables: `venues`, `sa2_scores` (sub-scores both geographies, child counts, has-venue flag, plus percentile and DB columns), `census_sa2`, `census_sa3` (display only, never scored), `sa2_geometry`, `app_config`, `scenarios` (legacy), `models`, `companies`, `shows`, `tours` (`model` jsonb frozen snapshot, `sources`, `default_fee`, `archived`), `tour_venues` (fee, subsidy_confirmed), `profiles` (roles), `venue_catchments`, `indicator_runs`, `audit_log`. View `venue_full`.
+Tables: `venues`, `sa2_scores` (sub-scores both geographies, child counts, has-venue flag, plus percentile and DB columns), `census_sa2`, `census_sa3` (display only, never scored), `sa2_geometry`, `app_config`, `scenarios` (legacy), `models`, `companies`, `shows`, `tours` (`model` jsonb frozen snapshot, `sources`, `default_fee`, `archived`), `tour_venues` (fee, subsidy_confirmed), `profiles` (roles), `venue_catchments`, `indicator_runs`, `audit_log`, plus the Explore tables `aedc_sa2`, `aedc_sa3`, `pop_sa2`, `pop_sa3`. Views `venue_full`, `community_sa2`, `community_sa3`. `sa2_geometry` is empty and unused: the app reads boundaries from Storage.
 
 Functions: `is_admin()`, `is_approved()`, `log_changes()` (audit trigger), `set_updated_at()`.
 RLS: reads need `is_approved()`; writes need `is_admin()`. `sa2_scores` has admin insert/update policies so the app can write DB scores. Storage bucket `geo` is private with a policy for authenticated users.
 Migrations and applied state: `supabase/README.md`. Auth setup steps: `supabase/AUTH-SETUP.md`.
 
-**Verify first thing:** with the Supabase connector run `list_tables` and confirm `venue_catchments`, `indicator_runs`, and the columns `pe2`, `irsd`, `db2` exist. If not, apply `percentile-scoring.sql`, `distance-barrier.sql`, `venue-catchments.sql` in that order. Source CSVs for the original ingestion are not in git (they hold the full dataset); the live tables are the source of truth. Export a snapshot to `data/` (git-ignored) as the first housekeeping task.
+**Verified 5 Dec 2026** with the Supabase connector: `percentile-scoring.sql`, `distance-barrier.sql`, `venue-catchments.sql`, `demo-tours.sql` and `explore-data.sql` are all applied. `venue_catchments` has 0 rows so far. The Distance Barrier was last recomputed on 24 Oct 2026 (150 eligible venues) and the venue register has not changed since.
+
+**No migration history.** Everything was run by hand in the SQL editor, so Supabase has no migration records. From now on, changes go in as new numbered files in `supabase/` and are recorded in `supabase/README.md`.
+
+**Roles.** All 6 users are admins. The viewer role has not been tested with a real account.
+
+**Data backups.** Source CSVs for the original ingestion are not in git (they hold the full dataset); the live tables are the source of truth. Kevin keeps backups himself as CSV exports from the Supabase Table Editor. Claude does not export data snapshots.
 
 ---
 
@@ -142,8 +148,8 @@ The data scientist also gets `CTAI Change Tracker.xlsx` (columns: Ref, Date, Ver
 
 **Kevin's actions**
 1. Push the repo package; set Netlify build to `python3 build.py`, publish `dist` (netlify.toml does this).
-2. Run in Supabase if not already: `percentile-scoring.sql`, `distance-barrier.sql`, `venue-catchments.sql`; optionally `demo-tours.sql`.
-3. After deploy: Audit, Maintenance, Recompute Distance Barrier.
+2. ~~Run in Supabase: `percentile-scoring.sql`, `distance-barrier.sql`, `venue-catchments.sql`, `demo-tours.sql`.~~ Done (verified 5 Dec 2026).
+3. ~~After deploy: Audit, Maintenance, Recompute Distance Barrier.~~ Done 24 Oct 2026; register unchanged since. Recompute again whenever the venue register changes.
 4. Download ABS SA1 2021 boundaries (ASGS Edition 3) and Census 2021 GCP SA1 DataPack (G04) into the project folder.
 5. Eyeball the new header and footer at about 1440px and 390px wide (never visually verified in Cowork; only logic-tested).
 6. Confirm the Charlie Kingdom licence covers the app.
@@ -178,7 +184,7 @@ In Kevin's knowledge base: `Knowledge Centre/NCTI/Programs/Childrens Theatre Imp
 2. `npm install && npm run check`. Expect 14 suites, all green, and `dist/index.html` about 660 KB.
 3. Netlify: confirm the site reads `netlify.toml` (build command `python3 build.py`, publish `dist`). Open the branch's deploy preview and check login, Index, Tours, About, and the new header and footer at 1440px and 390px. Take screenshots with Playwright against the preview and compare with the website pack screenshots.
 4. Merge to `main`. Confirm the live deploy.
-5. Connect the Supabase and Netlify connectors in Claude Code. Verify migration state (section 5). Export data snapshots.
+5. Connect the Supabase and Netlify connectors in Claude Code. Verify migration state (section 5). Done 5 Dec 2026. Data backups are Kevin's (CSV exports from the Table Editor), not Claude's.
 6. Enable the GitHub Actions (CI and keep-alive). Optionally require CI to pass before merge.
 7. Rewrite `README.md` if desired (the shipped one is short and points here).
 8. Work through the open items in section 8 in the order Kevin chooses.
