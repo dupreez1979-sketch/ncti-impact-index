@@ -4,3 +4,4 @@ dist/
 # Source datasets are large and hold the full national dataset; keep them out of git.
 data/
 *.csv
+screenshots/
