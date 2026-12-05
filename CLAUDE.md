@@ -14,24 +14,27 @@ Formerly "Children's Theatre Impact Index" (CTII). Renamed to **Children's Theat
 - `tests/` has jsdom suites. `npm test` runs all of them. `npm run check` builds then tests. Every change needs a test first or alongside.
 - `supabase/` holds SQL migrations. See `supabase/README.md` for order and applied state.
 - `docs/` holds the method specification, technical paper and the Explore build plan.
-- Netlify runs `python3 build.py` and publishes `dist/` on every push. Branches and PRs get preview URLs. `main` is live.
+- Netlify runs `python3 build.py` and publishes `dist/` on every push. Branches and PRs get preview URLs. `main` is live (see Workflow: Claude only changes `main` when Kevin says publish).
 
-## Workflow
+## Workflow: prepare, then ask to publish
+Kevin approves changes in plain words. He does not need to hear about branches, commits, PRs or merges; Claude handles all of that.
+
+**Prepare** (no approval needed):
 1. Branch from `main`. Make the change in `build.py`.
-2. Add or update tests in `tests/`. Run `npm run check`. All suites must pass.
-3. Update the in-app record: the `VERSIONS` array (Audit, Version history) and `docs/` change tracker, for any user-visible or method change.
-4. Push the branch, open a PR, let Kevin check the Netlify preview, merge to `main`.
-5. SQL changes: new numbered file in `supabase/`, apply via the Supabase connector, record it in `supabase/README.md` (Supabase itself has no migration history; that table is the record). Tell Kevin when a migration must run before a deploy.
+2. Add or update tests in `tests/`. Run `npm run check` and `npm run smoke`. All must pass.
+3. Update the in-app record: the `VERSIONS` array (Audit, Version history) for any user-visible or method change, and remind Kevin to add it to `CTAI Change Tracker.xlsx`.
+4. Commit with a message describing the actual change, push the branch and open a PR (this is the record; Netlify builds a preview from it). If pulling the latest `main` conflicts, stop and explain the conflict rather than guessing which side wins.
+5. Tell Kevin, in plain words, what changed and what he will see, with the preview link and screenshots where useful. Then ask: **"Shall I publish this?"**
 
-Pushing to `main` **is** deploying: Netlify rebuilds live on every push. There is no separate deploy step.
+**Publish** (only after Kevin says so):
+- Kevin's go-ahead is a word like "publish", "go", "yes", "push it live" or "push it up". It covers only the changes just described. Anything new needs its own ask.
+- Then: confirm CI is green, merge the PR into `main`, wait for the Netlify production deploy to be ready, and confirm to Kevin that it is live (or say plainly what failed).
+- If CI fails or the change has grown since he approved, do not publish; tell him and ask again.
+- "Update", "commit" or "save" mean prepare only. Never publish without the go-ahead, and never push straight to `main`.
 
-### When Kevin says "update", "commit" or "push it up"
-Do all of it without asking, on the working branch (never straight to `main`):
-1. `git status` and `git diff --stat` to see what actually changed.
-2. `npm run check`. Also confirm `dist/index.html` still starts with `<!DOCTYPE html>` and has not shrunk dramatically (about 660 KB; a truncated save is the main risk).
-3. Pull the latest of the branch (and `main` if it moved) first. If that conflicts, stop and show Kevin the conflict rather than guessing which side wins.
-4. `git add -A` (stages deletions and renames too), then commit with a message describing the actual change, not "update files".
-5. Push the branch. Report back: what changed, the commit hash, and the Netlify preview (or, after merge, that live is rebuilding).
+**Database changes** are separate from publishing the app. Write them as a new numbered file in `supabase/`, tell Kevin in plain words what they change, and apply them via the Supabase connector only after he says go. Record each in `supabase/README.md` (Supabase itself has no migration history; that table is the record). If an app change depends on a database change, say which must happen first.
+
+Publishing **is** deploying: when `main` changes, Netlify rebuilds the live site at ctii.childrenstheatre.com.au within about a minute.
 
 ## Test harness notes
 - `tests/harness.js` boots `dist/index.html` in jsdom with stubbed Leaflet, Chart and fetch. It patches `const sbc` to `let sbc` so tests can fake Supabase.

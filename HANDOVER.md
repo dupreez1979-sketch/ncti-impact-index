@@ -183,9 +183,9 @@ In Kevin's knowledge base: `Knowledge Centre/NCTI/Programs/Childrens Theatre Imp
 1. Put this package's contents at the root of the existing GitHub repo (it replaces `index.html`, `README.md`, `netlify.toml`, `.gitignore`, `tests/`; keep `supabase/` and `classic.html`). Delete the committed `index.html` (it is now generated). Commit on a branch `claude-code-setup`.
 2. `npm install && npm run check`. Expect 14 suites, all green, and `dist/index.html` about 660 KB.
 3. Netlify: confirm the site reads `netlify.toml` (build command `python3 build.py`, publish `dist`). Open the branch's deploy preview and check login, Index, Tours, About, and the new header and footer at 1440px and 390px. Take screenshots with Playwright against the preview and compare with the website pack screenshots.
-4. Merge to `main`. Confirm the live deploy.
+4. Merge to `main`. Confirm the live deploy. Done 5 Dec 2026. From now on Kevin approves by saying "publish" or "go"; Claude merges and confirms the deploy (see `CLAUDE.md`, Workflow).
 5. Connect the Supabase and Netlify connectors in Claude Code. Verify migration state (section 5). Done 5 Dec 2026. Data backups are Kevin's (CSV exports from the Table Editor), not Claude's.
-6. Enable the GitHub Actions (CI and keep-alive). Optionally require CI to pass before merge.
+6. Enable the GitHub Actions (CI and keep-alive). Optionally require CI to pass before merge. Actions are on; CI and the keep-alive both ran successfully on 5 Dec 2026.
 7. Rewrite `README.md` if desired (the shipped one is short and points here).
 8. Work through the open items in section 8 in the order Kevin chooses.
 
