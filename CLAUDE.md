@@ -37,6 +37,7 @@ Do all of it without asking, on the working branch (never straight to `main`):
 - `tests/harness.js` boots `dist/index.html` in jsdom with stubbed Leaflet, Chart and fetch. It patches `const sbc` to `let sbc` so tests can fake Supabase.
 - jsdom runs with `runScripts:'outside-only'`, so inline `onclick="..."` attributes do NOT fire. Call the functions directly (`w.__run('toggleUserMenu()')`) or dispatch events for listeners added in script.
 - Explore suites run with `EXPLORE_ON=1`. `run-all.js` sets that.
+- **Visual smoke test:** `npm run smoke` builds, serves `dist/index.html` locally and opens it in Chromium (Playwright) with Supabase mocked: a fake admin session and synthetic venues, SA2 scores and tours from `tests/smoke/fixtures.js`. No network is used. It fails on page errors, a showing login gate or any unmocked request, and saves screenshots of Index, Tours and About at 1440px and 390px, plus the Account and burger menus, to `screenshots/` (git-ignored). CI runs it and attaches the screenshots to the run. Locally, run `npx playwright install chromium` once first.
 
 ## Product rules (do not break)
 - **Index formula:** `Σ(wᵢ·sᵢ)/Σ(wᵢ)` over indicators that are on and have data. Tiers: High ≥ 6.3, Medium ≥ 3.8. Subsidy applies to High only: ramp 50% at the High threshold to 100% at 8.0, in 5% steps.
