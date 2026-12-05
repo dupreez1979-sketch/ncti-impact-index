@@ -29,6 +29,7 @@ Kevin approves changes in plain words. He does not need to hear about branches, 
 **Publish** (only after Kevin says so):
 - Kevin's go-ahead is a word like "publish", "go", "yes", "push it live" or "push it up". It covers only the changes just described. Anything new needs its own ask.
 - Then: confirm CI is green, merge the PR into `main`, wait for the Netlify production deploy to be ready, and confirm to Kevin that it is live (or say plainly what failed).
+- To confirm the deploy, use the Netlify connector: site `childrenstheatreimpactindex` (id `f2e1f5b0-6b9d-4776-8e98-c61f5b492088`). Its current deploy should be `ready` with `commit_ref` equal to the merge commit; it usually takes under a minute. Netlify does not post GitHub checks on `main`, so do not wait for those.
 - If CI fails or the change has grown since he approved, do not publish; tell him and ask again.
 - "Update", "commit" or "save" mean prepare only. Never publish without the go-ahead, and never push straight to `main`.
 
