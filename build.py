@@ -51,7 +51,7 @@ h1,h2,h3,.disp{font-family:'Charlie Kingdom','Inter',sans-serif;font-weight:400;
 .tourskpis .tkv.pink{color:var(--pink);}
 .tourskpis .tkl{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:#4A5859;margin-top:5px;}
 .tourstable{width:100%;border-collapse:collapse;font-size:13px;}
-.tourstable th{position:sticky;top:var(--hdr);z-index:3;background:var(--navy);color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.3px;padding:8px 10px;text-align:left;white-space:nowrap;}
+.tourstable th{position:sticky;top:0;z-index:3;background:var(--navy);color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.3px;padding:8px 10px;text-align:left;white-space:nowrap;}
 .tourstable th.center{text-align:center;}.tourstable th.right{text-align:right;}
 .tourstable td{padding:7px 10px;border-bottom:1px solid #Eee6cf;}
 .tourstable td.center{text-align:center;}.tourstable td.right{text-align:right;font-variant-numeric:tabular-nums;}
@@ -204,9 +204,14 @@ input[type=text],input[type=number]{font-family:inherit;font-size:13px;padding:7
 .chartsgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;} .chartsgrid canvas{max-height:300px;}
 .chartbox{padding:10px 12px;} .chartbox h3{font-size:14px;margin:2px 0 6px;}
 table{width:100%;border-collapse:collapse;font-size:12.5px;}
-thead th{position:sticky;top:var(--hdr);z-index:3;background:var(--navy);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:8px;text-align:left;cursor:pointer;white-space:nowrap;}
+thead th{position:sticky;top:0;z-index:3;background:var(--navy);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:8px;text-align:left;cursor:pointer;white-space:nowrap;}
 tbody td{padding:7px 8px;border-bottom:1px solid #Eee6cf;} tbody tr{cursor:pointer;} tbody tr:hover{background:#FFF3D0;}
 .tablewrap{overflow:visible;} .right{text-align:right;}.center{text-align:center;}
+/* Page tables (Index, Tours, Explore): the card clips its rounded corners. overflow:hidden would make the card
+   the sticky container, so a header with top:var(--hdr) would sit --hdr px down inside the card over the rows.
+   overflow:clip clips without that, letting the header pin under the site header as the page scrolls. */
+.tblcard{overflow:hidden;}
+@supports (overflow:clip){.tblcard{overflow:clip;}.tblcard thead th{top:var(--hdr);}}
 .pager{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 2px 2px;font-size:13px;color:var(--slate);}
 .pager select{font-family:inherit;font-size:13px;padding:5px 7px;border:1.5px solid var(--navy);border-radius:5px;background:#fff;color:var(--navy);}
 .pager .pbtns{display:flex;gap:6px;margin-left:auto;align-items:center;}
@@ -438,6 +443,9 @@ body.aboutmode #filterCard,body.toursmode #filterCard{display:none!important;}
 @media(max-width:1100px){.chartsgrid{grid-template-columns:1fr;}}
 @media(max-width:1023px){ /* tablet: horizontal workbench strip */
  .mainrow{flex-direction:column;}
+ .mainrow>.maincol{align-self:stretch;width:100%;} /* column layout: fill the screen width, do not grow to fit wide content */
+ .tblcard .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;} /* wide tables scroll sideways inside their card */
+ .tblcard thead th{top:0;} /* the scrolling wrapper is now the sticky container */
  .wbrail{position:static;width:auto;flex:none;flex-direction:row;justify-content:flex-start;padding:0 0 10px;}
  .wbbtn{width:auto;min-width:92px;height:40px;flex-direction:row;gap:7px;padding:0 12px;}
  .dockwrap.open{position:fixed;right:10px;left:auto;top:calc(var(--hdr) + 8px);bottom:10px;width:min(420px,92vw);overflow:auto;}
@@ -470,7 +478,7 @@ body.aboutmode #filterCard,body.toursmode #filterCard{display:none!important;}
  /* venue table -> cards; other tables (tours, users) scroll sideways instead of vanishing */
  #venueTableCard{display:none;}
  .tablewrap{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;}
- thead th,.tourstable th{top:0;}
+ thead th,.tourstable th,.tblcard thead th{top:0;}
  .siderail,.wbrail,.dockwrap{top:auto;}
  .tourstable{min-width:640px;}
  #cardlist{display:block;}
@@ -1029,7 +1037,7 @@ body.aboutmode .ctxstrip{display:none;}
  </div>
 </div>
 <div class="page active" id="page-venues">
-<span id="tourBar" style="display:none"></span><div id="cardlist"></div><div class="card" id="venueTableCard" style="overflow:hidden"><div class="tablewrap"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<span id="tourBar" style="display:none"></span><div id="cardlist"></div><div class="card tblcard" id="venueTableCard"><div class="tablewrap"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div></div>
  <div class="pager" id="pager"></div>
  <div class="muted" style="margin-top:8px">Click any venue for its profile, the formula under the current model, and the fee calculator.</div></div>
 <div class="page" id="page-charts"><div style="margin:14px 2px 12px;font-size:12.5px;color:var(--slate);font-weight:700">Analysis of filtered venues</div><div class="chartsgrid">
@@ -1073,7 +1081,7 @@ body.aboutmode .ctxstrip{display:none;}
  <div class="muted" style="margin-top:8px" id="cmapNote"></div>
 </div>
 <div class="page" id="page-xlist">
- <div class="card" id="commTableCard" style="overflow:hidden"><div class="tablewrap"><table><thead><tr id="cthead"></tr></thead><tbody id="ctbody"></tbody></table></div></div>
+ <div class="card tblcard" id="commTableCard"><div class="tablewrap"><table><thead><tr id="cthead"></tr></thead><tbody id="ctbody"></tbody></table></div></div>
  <div class="pager" id="cpager"></div>
  <div class="muted" style="margin-top:8px">Click any community for its full profile. This list is every community in Australia, whether or not a venue sits in it.</div>
 </div>
@@ -1998,7 +2006,7 @@ function renderToursList(rows){const body=document.getElementById('toursBody');i
  rows=rows.slice().sort((x,y)=>{const A=kf(x),B=kf(y);if(typeof A==='string')return tuSortD*(''+A).localeCompare(''+B);return tuSortD*(A-B);});
  const total=rows.length;const size=(tuSize===Infinity)?(total||1):tuSize;const pages=Math.max(1,Math.ceil(total/size));if(tuPage>pages)tuPage=pages;
  const start=(tuSize===Infinity)?0:(tuPage-1)*tuSize;const end=(tuSize===Infinity)?total:Math.min(total,start+tuSize);const pageRows=rows.slice(start,end);
- let h=`<div class="card" style="overflow:hidden"><div class="tablewrap" style="max-height:none;overflow:visible"><table class="tourstable"><thead><tr>${[['company','Company',''],['work','Work',''],['tour','Tour',''],['venues','Venues','center'],['confirmed','Subsidised','center'],['subsidy','Subsidy','right'],['presenter','Presenter','right'],['children','Children','center']].map(c=>`<th class="${c[2]}" style="cursor:pointer" onclick="setTuSort('${c[0]}')">${c[1]}${tuSortK===c[0]?(tuSortD<0?' ▾':' ▴'):''}</th>`).join('')}<th></th></tr></thead><tbody>`;
+ let h=`<div class="card tblcard"><div class="tablewrap"><table class="tourstable"><thead><tr>${[['company','Company',''],['work','Work',''],['tour','Tour',''],['venues','Venues','center'],['confirmed','Subsidised','center'],['subsidy','Subsidy','right'],['presenter','Presenter','right'],['children','Children','center']].map(c=>`<th class="${c[2]}" style="cursor:pointer" onclick="setTuSort('${c[0]}')">${c[1]}${tuSortK===c[0]?(tuSortD<0?' ▾':' ▴'):''}</th>`).join('')}<th></th></tr></thead><tbody>`;
  if(!pageRows.length)h+='<tr><td colspan="9" style="padding:16px;color:var(--slate)">No tours match these filters.</td></tr>';
  pageRows.forEach(r=>{h+=`<tr class="${r.t.archived?'archrow':''}" onclick="activateTourFromList(${r.t.id})" style="cursor:pointer" title="Open as the active tour on the Venues tab"><td>${esc(r.co?r.co.name:'—')}</td><td>${esc(r.sh?r.sh.title:'—')}</td><td><b>${esc(r.t.name)}</b>${r.t.archived?'<span class="archbadge">Archived</span>':''}</td><td class="center">${r.a.venues}</td><td class="center">${r.a.confirmed}</td><td class="right" style="color:var(--pink);font-weight:700">${fmt$(r.a.subsidy)}</td><td class="right">${fmt$(r.a.gross-r.a.subsidy)}</td><td class="center" style="color:#118AB2">${r.a.child.toLocaleString()}</td><td class="center" style="white-space:nowrap"><button class="btn sec" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();openTourFromList(${r.t.id})">Report</button>${EDIT?`<button class="iconbtn" style="margin-left:6px" title="Edit details — company, work, tour name, default fee" onclick="event.stopPropagation();openTourEdit(${r.t.id})"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button><button class="iconbtn" style="margin-left:6px" title="${r.t.archived?'Restore “'+esc(r.t.name)+'” — show it in the list and include it in the totals again':'Archive “'+esc(r.t.name)+'” — hide it from the list and leave it out of the totals. Nothing is deleted.'}" onclick="event.stopPropagation();toggleArchiveTour(${r.t.id})"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">${r.t.archived?'<path d="M3 10h13a5 5 0 0 1 0 10h-6"/><polyline points="7 6 3 10 7 14"/>':'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><line x1="10" y1="13" x2="14" y2="13"/>'}</svg></button><button class="iconbtn" style="margin-left:6px" title="Delete “${esc(r.t.name)}” permanently — this cannot be undone" onclick="event.stopPropagation();deleteTourById(${r.t.id})"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>`:''}</td></tr>`;});
  h+='</tbody></table></div></div>';
@@ -2768,7 +2776,8 @@ const VERSIONS=[
  {v:'1.2',when:'October 2026',status:'in development',title:'Access measurement (review R3, stage one)',items:[
   ['Distance Barrier (DB) indicator \u2014 experimental','Straight-line distance from each community\u2019s centre to the nearest eligible venue in the pilot register, converted to a 0\u201310 mid-rank percentile (percentile in both scoring methods, since distance has no national-average anchor). Added alongside Remoteness, which is retained as the reviewers recommended, so the two can be compared. Off by default. The register snapshot, eligibility rule and method are recorded with every computation.'],
   ['Maintenance section','New page under Audit for computed indicators: shows the register fingerprint the scores were built against, warns when venues have changed since, recomputes in one step, and keeps a permanent run log.'],
-  ['Venue catchments \u2014 Catchment geography','A venue can now carry a curated catchment of the communities it serves (Maintain area \u2192 Edit catchment, shown in amber, locked in explicitly and audit-logged). Models using the new Catchment geography score such venues as the child-population-weighted average of their member communities\u2019 scores, per the review\u2019s \u201cscore communities first\u201d recommendation; venues without a catchment fall back to their own SA2. Children reached are counted once per community across overlapping catchments.']]},
+  ['Venue catchments \u2014 Catchment geography','A venue can now carry a curated catchment of the communities it serves (Maintain area \u2192 Edit catchment, shown in amber, locked in explicitly and audit-logged). Models using the new Catchment geography score such venues as the child-population-weighted average of their member communities\u2019 scores, per the review\u2019s \u201cscore communities first\u201d recommendation; venues without a catchment fall back to their own SA2. Children reached are counted once per community across overlapping catchments.'],
+  ['Layout fixes, December 2026','Table header rows on the Index and Tours pages no longer cover the first rows, and stay pinned under the site header while you scroll. On phones and tablets the page now fits the screen: the summary tiles and wide tables scroll sideways inside their own strips instead of pushing the page off the edge.']]},
  {v:'1.1',when:'October 2026',status:'in development',title:'Methodology review, round one',items:[
   ['R1 · Renamed to the Children\u2019s Theatre Access Index','Previously the Impact Index. The score is now described as relative priority for children\u2019s theatre support, with explicit \u201cuse it to / it does not mean\u201d guidance and the three decision layers (priority \u2192 readiness and delivery \u2192 funding) on the About page and in every report. Scoring is unchanged.'],
   ['R2 · Common percentile scoring, as a model option','Models can now score every indicator on one common rule: the sub-score is the share of communities with less need (8.0 \u2248 80th percentile), with disadvantage measured from the raw SEIFA IRSD score rather than the decile. The original method is kept and named Anchored (each indicator\u2019s own rule, 5 = national average). Two saved models \u2014 Balanced · Anchored and Balanced · Percentile — hold everything else equal so the methods can be compared side by side.']]},
@@ -3310,11 +3319,11 @@ function render(){const a=filtered();const _cc=document.getElementById('count');
    let html='',cur=null;
    arr.forEach(v=>{const gk=(groupBy==='tier'?v.cTier:v.state)||'—';if(gk!==cur){cur=gk;const G=groups[gk];const avg=(G.reduce((s,x)=>s+(x.cIndex||0),0)/G.length).toFixed(1);const col=collapsedGroups.has(gk);html+=`<tr class="grouphdr" onclick="toggleGroup('${(''+gk).replace(/'/g,"\\'")}')"><td colspan="${curCols.length+1}"><span style="display:inline-block;width:14px">${col?'▸':'▾'}</span>${gk} · ${G.length} venue${G.length!=1?'s':''} · avg index ${avg}</td></tr>`;}if(!collapsedGroups.has(gk))html+=rowHtml(v)+(editingId===v._i?editorRowHtml(v):'');});
    document.getElementById('tbody').innerHTML=html;
-   if(tw){tw.style.maxHeight='none';tw.style.overflow='visible';}
+   if(tw){tw.style.maxHeight='';tw.style.overflow='';} /* sizing and overflow come from the stylesheet (wide tables scroll sideways below 1024px) */
    document.getElementById('pager').innerHTML=`<span>Grouped by <b>${groupBy}</b> · <b>${Object.keys(groups).length}</b> groups · <b>${total}</b> venues</span>`;
  }else{const ps=pageSize;const pages=ps===Infinity?1:Math.max(1,Math.ceil(total/ps));if(pageNum>pages)pageNum=pages;if(pageNum<1)pageNum=1;
    const start=ps===Infinity?0:(pageNum-1)*ps;const end=ps===Infinity?total:Math.min(total,start+ps);const rows=a.slice(start,end);
-   if(tw){tw.style.maxHeight='none';tw.style.overflow='visible';}
+   if(tw){tw.style.maxHeight='';tw.style.overflow='';} /* sizing and overflow come from the stylesheet (wide tables scroll sideways below 1024px) */
    renderPager(total,start,end,pages);
    document.getElementById('tbody').innerHTML=rows.map(v=>rowHtml(v)+(editingId===v._i?editorRowHtml(v):'')).join('');}
  const fgT=document.getElementById('fgTour');if(fgT){fgT.style.display=tourActive?'':'none';const c1=document.getElementById('fTourOnlyCb'),c2=document.getElementById('fSubOnlyCb');if(c1)c1.checked=fTourOnly;if(c2)c2.checked=fSubOnly;}

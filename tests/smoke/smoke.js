@@ -23,6 +23,7 @@ const TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQV
 
 const WIDTHS = [
   { name: 'desktop', width: 1440, height: 900 },
+  { name: 'tablet', width: 768, height: 1024 },
   { name: 'phone', width: 390, height: 844 },
 ];
 const PAGES = ['venues', 'tours', 'about'];
@@ -113,6 +114,51 @@ async function main() {
         check(state.admin, `${pg}: fake session is not admin`);
         check(state.page === pg, `${pg}: app opened page "${state.page}"`);
         await snap(pg, { fullPage: true });
+
+        // Layout guards (see PR "Fix table header overlap and phone overflow").
+        const lay = await page.evaluate(() => {
+          const tables = [...document.querySelectorAll('table')]
+            .filter(t => t.offsetParent && t.querySelector('thead th') && t.querySelector('tbody tr'))
+            .map(t => {
+              const th = t.querySelector('thead th').getBoundingClientRect();
+              const tr = t.querySelector('tbody tr').getBoundingClientRect();
+              return { name: t.className || t.closest('[id]')?.id || 'table', thBottom: th.bottom, rowTop: tr.top };
+            });
+          // A table wider than its card must be reachable: its wrapper has to scroll sideways.
+          const clipped = [...document.querySelectorAll('.tblcard')].filter(c => c.offsetParent).map(c => {
+            const t = c.querySelector('table'), w = c.querySelector('.tablewrap');
+            return t && t.getBoundingClientRect().right > c.getBoundingClientRect().right + 1 && w && !/auto|scroll/.test(getComputedStyle(w).overflowX) ? (c.id || c.querySelector('table').className || 'table card') : null;
+          }).filter(Boolean);
+          const mc = document.querySelector('.maincol');
+          return { tables, clipped, bodyW: document.body.scrollWidth, mainRight: mc ? mc.getBoundingClientRect().right : 0, vw: innerWidth };
+        });
+        if (vp.width >= 1024) {
+          // At scroll 0 every table's header row must sit above its first data row.
+          lay.tables.forEach(t => check(t.thBottom <= t.rowTop + 1,
+            `${pg}: header row of ${t.name} overlaps its first data row (header bottom ${Math.round(t.thBottom)}px, first row top ${Math.round(t.rowTop)}px)`));
+        }
+        if (vp.width < 1024) {
+          lay.clipped.forEach(c => check(false, `${pg}: ${c} is wider than its card and cannot be scrolled sideways`));
+          check(lay.bodyW <= lay.vw, `${pg}: page is ${lay.bodyW}px wide on a ${lay.vw}px screen (horizontal overflow)`);
+          check(lay.mainRight <= lay.vw + 1, `${pg}: main column ends at ${Math.round(lay.mainRight)}px, past the ${lay.vw}px screen edge`);
+        }
+      }
+
+      // On desktop the Index table header should stay pinned under the site header while the page scrolls.
+      if (vp.width >= 1024) {
+        await page.goto(base + '#/venues');
+        await page.waitForFunction(() => typeof V !== 'undefined' && V.length > 0, null, { timeout: 15000 });
+        await page.waitForTimeout(500);
+        await page.evaluate(() => window.scrollTo(0, 700));
+        await page.waitForTimeout(200);
+        const pin = await page.evaluate(() => {
+          const th = document.querySelector('#venueTableCard thead th').getBoundingClientRect();
+          const hdr = document.querySelector('header.site-header').getBoundingClientRect();
+          return { thTop: th.top, hdrBottom: hdr.bottom };
+        });
+        check(Math.abs(pin.thTop - pin.hdrBottom) <= 2,
+          `venues: after scrolling, table header is at ${Math.round(pin.thTop)}px, expected just under the site header (${Math.round(pin.hdrBottom)}px)`);
+        await snap('venues-scrolled');
       }
 
       // Account menu (desktop header). On phones the account items live in the burger menu.
