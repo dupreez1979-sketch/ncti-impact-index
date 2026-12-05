@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+dist/
+# Source datasets are large and hold the full national dataset; keep them out of git.
+data/
+*.csv

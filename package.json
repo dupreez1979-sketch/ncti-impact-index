@@ -1,0 +1,12 @@
+{
+  "name": "ctai-dashboard",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Children's Theatre Access Index: live modelling and touring-subsidy dashboard",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/run-all.js",
+    "check": "npm run build && npm test"
+  },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}
